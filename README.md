@@ -64,7 +64,7 @@ dsh --profile web
 | 持久化 | SQLite v8 在 `$DSH_HOME/storages/tasks.sqlite` 保存任务、动态和文件引用，附件内容使用宿主附件存储。原 v5–v7 任务和回执保留，支持 v1–v4 JSON 导入。升级前先停 Host，同时备份数据库和附件，勿用旧版直接打开升级后的库。 |
 | 插件接入 | 通过 `taskService` 查询、创建、更新与订阅任务，支持通用来源标识、来源去重和持久化更新回执。TAPD 等外部系统的同步由连接器插件负责。 |
 | MCP | 提供经过宿主认证的 Streamable HTTP 端点及 `dsh-tasks-mcp` stdio 桥接，复用 TaskService；创建任务不会自动启动会话。 |
-| 外观 | 默认跟随 DSH；可选装 `@tavlo-dsh/dsh-plugin-paper-theme`，在看板工具栏切换「跟随全局 / iOS 圆角 / 纸面主题」。亮暗模式仍跟随 DSH。 |
+| 外观 | 看板默认使用不透明表面，可在「看板设置 → 任务面板表面」切换为「跟随主题」；可选装 `@tavlo-dsh/dsh-plugin-paper-theme`，在看板工具栏切换「跟随全局 / iOS 圆角 / 纸面主题」。亮暗模式仍跟随 DSH。 |
 
 ## 界面预览
 

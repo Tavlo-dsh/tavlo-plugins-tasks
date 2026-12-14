@@ -173,6 +173,7 @@ window.__ModuleLoader__.load({
     const LAUNCH_KEY = 'dsh-plugin-tasks:launch-v1'
     const DETAIL_KEY = 'dsh-plugin-tasks:details-v1:'
     const BOARD_VIEW_KEY = 'dsh-plugin-tasks:board-view-v1'
+    const SURFACE_MODES = ['opaque', 'theme']
     const DONE_PREVIEW = 4
     const RUNTIME = ['running', 'approval', 'question', 'error', 'idle', 'missing', 'archived', 'unknown']
 
@@ -212,7 +213,8 @@ window.__ModuleLoader__.load({
       sortBy: 'Sort', sortManual: 'Manual order', sortPriority: 'Priority (P0 first)', sortDueDate: 'Due date (earliest)', sortUpdated: 'Recently updated', removeSort: 'Reset sort',
       shortcuts: 'Keyboard shortcuts', shortcutsIntro: 'Available when no dialog or text field is active.', shortcutSearch: 'Focus search', shortcutNew: 'New task', shortcutRefresh: 'Refresh board', shortcutInsights: 'Toggle overview', shortcutHelp: 'Show shortcuts',
       batchSelect: 'Batch actions', batchExit: 'Done', batchSelected: '{count} selected', batchSelectAll: 'Select visible', batchClear: 'Clear', batchMarkDone: 'Mark complete', batchMoveTo: 'Move to…', batchDelete: 'Delete', batchConfirmDelete: 'Delete {count} tasks?', batchDeleteMore: 'and {count} more…', batchSelectCard: 'Select task',
-      boardSettings: 'Board settings', workspaceFilter: 'Filter by workspace', loadingWorkspaces: 'Loading workspaces…',
+      boardSettings: 'Board settings', surfaceSetting: 'Task panel surface', surfaceOpaque: 'Opaque', surfaceTheme: 'Follow theme', surfaceRecommended: 'Recommended', surfaceOpaqueHint: 'Solid colors stay clear and readable.', surfaceThemeHint: 'May show the wallpaper through and overlap text.',
+      workspaceFilter: 'Filter by workspace', loadingWorkspaces: 'Loading workspaces…',
       dragColumn: 'Reorder column', dragColumnHint: 'Drag between columns, click to manage, or use the arrow keys.',
       columnDragPrompt: 'Drag between columns to reorder', columnDropBefore: 'Release to place before {column}', columnDropAfter: 'Release to place after {column}',
       byColumn: 'Tasks by column', otherColumns: 'Other columns', recentCompletions: 'Total completed', breakdown: 'Task breakdown',
@@ -410,7 +412,8 @@ window.__ModuleLoader__.load({
       sortBy: '排序', sortManual: '默认手动排序', sortPriority: '按优先级（P0 优先）', sortDueDate: '按截止日期（最近优先）', sortUpdated: '按最近更新', removeSort: '恢复默认排序',
       shortcuts: '快捷键', shortcutsIntro: '在未打开弹窗且未聚焦输入框时可用。', shortcutSearch: '聚焦搜索框', shortcutNew: '新建任务', shortcutRefresh: '刷新看板', shortcutInsights: '切换概览面板', shortcutHelp: '打开快捷键说明',
       batchSelect: '批量操作', batchExit: '退出批量', batchSelected: '已选 {count} 项', batchSelectAll: '全选可见', batchClear: '清空', batchMarkDone: '标记完成', batchMoveTo: '移到列…', batchDelete: '删除', batchConfirmDelete: '确认删除已选的 {count} 项任务？', batchDeleteMore: '以及其余 {count} 项…', batchSelectCard: '选中任务',
-      boardSettings: '看板设置', workspaceFilter: '按工作区筛选', loadingWorkspaces: '正在加载工作区…',
+      boardSettings: '看板设置', surfaceSetting: '任务面板表面', surfaceOpaque: '不透明', surfaceTheme: '跟随主题', surfaceRecommended: '推荐', surfaceOpaqueHint: '实色表面，始终清晰可读。', surfaceThemeHint: '跟随主题，可能透出壁纸或出现文字重叠。',
+      workspaceFilter: '按工作区筛选', loadingWorkspaces: '正在加载工作区…',
       dragColumn: '调整列顺序', dragColumnHint: '拖到两列之间调整顺序；单击打开管理，也可用左右键移动。',
       columnDragPrompt: '拖到两列之间调整顺序', columnDropBefore: '松手放在「{column}」前', columnDropAfter: '松手放在「{column}」后',
       byColumn: '任务列分布', otherColumns: '其余列', recentCompletions: '完成合计', breakdown: '任务分布',
@@ -622,7 +625,7 @@ window.__ModuleLoader__.load({
   cursor: pointer;
   font: inherit;
   font-weight: 500;
-  color: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base));
   background: var(--dsw-alias-label-primary);
 }
 .dsh-tasks-primary:hover { opacity: 0.88; }
@@ -805,7 +808,7 @@ window.__ModuleLoader__.load({
 .dsh-tasks-card-actions > summary { list-style: none; width: 20px; height: 20px; padding: 0; opacity: .32; transition: opacity .15s ease; }
 .dsh-tasks-card-actions > summary::-webkit-details-marker { display: none; }
 .dsh-tasks-card:hover .dsh-tasks-card-actions > summary, .dsh-tasks-card:focus-within .dsh-tasks-card-actions > summary, .dsh-tasks-card-actions[open] > summary { opacity: 1; }
-.dsh-tasks-menu { position: absolute; right: 0; top: 24px; z-index: 4; padding: 5px; min-width: 150px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); box-shadow: 0 4px 16px rgb(0 0 0 / 12%); }
+.dsh-tasks-menu { position: absolute; right: 0; top: 24px; z-index: 4; padding: 5px; min-width: 150px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsh-tasks-paper, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))); box-shadow: 0 4px 16px rgb(0 0 0 / 12%); }
 .dsh-tasks-menu button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 9px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .dsh-tasks-menu button:hover { background: var(--dsw-alias-bg-layer-2); }
 .dsh-tasks-menu-label { padding: 4px 9px; font-size: 10px; color: var(--dsw-alias-label-secondary); }
@@ -813,7 +816,7 @@ window.__ModuleLoader__.load({
 .dsh-tasks-card-meta { margin-top: 0; display: flex; align-items: center; gap: 5px; }
 .dsh-tasks-meta-workspace { overflow: hidden; text-overflow: ellipsis; }
 .dsh-tasks-meta-model { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
-.dsh-tasks-dialog { padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 14px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); box-shadow: 0 24px 80px rgb(0 0 0 / 22%); font: inherit; }
+.dsh-tasks-dialog { padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 14px; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow-y: auto; background: var(--dsh-tasks-paper, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))); color: var(--dsw-alias-label-primary); box-shadow: 0 24px 80px rgb(0 0 0 / 22%); font: inherit; }
 .dsh-tasks-dialog::backdrop { background: rgb(24 23 21 / 22%); }
 .dsh-tasks-dialog-head { display: flex; gap: 12px; align-items: flex-start; padding: 24px 24px 20px; }
 .dsh-tasks-dialog-head h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
@@ -825,7 +828,7 @@ window.__ModuleLoader__.load({
 .dsh-tasks-grip:disabled { cursor: default; touch-action: auto; }
 .dsh-tasks-card[data-dragging] { opacity: .45; }
 .dsh-tasks-root [data-drop="true"] { outline: 2px dashed var(--dsh-tasks-focus); outline-offset: -2px; }
-.dsh-tasks-drag-preview { pointer-events: none; padding: 12px; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); border-radius: 8px; box-shadow: 0 4px 18px #0003; }
+.dsh-tasks-drag-preview { pointer-events: none; padding: 12px; background: var(--dsh-tasks-paper, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))); color: var(--dsw-alias-label-primary); border-radius: 8px; box-shadow: 0 4px 18px #0003; }
 .dsh-tasks-column-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--dsh-tasks-line); border-radius: var(--dsw-radius-md, 10px); background: var(--dsh-tasks-paper); }
 .dsh-tasks-column-form .dsh-tasks-input { flex: 1 1 150px; min-width: 0; }
 .dsh-tasks-column-form .dsh-tasks-input:has([type=color]) { flex: 0 0 52px; }
@@ -1021,7 +1024,8 @@ body[data-dsh-paper-theme="paper"] .dsh-tasks-root .dsh-tasks-confirm-dialog .ds
 
     const CONTROLS_CSS = `
 .dsh-tasks-root {
-  --dsh-tasks-paper: var(--dsw-alias-bg-layer-1);
+  --dsh-tasks-surface: var(--dsw-static-neutral-bluish-00, var(--dsw-alias-bg-layer-1));
+  --dsh-tasks-paper: var(--dsh-tasks-surface);
   --dsh-tasks-ink: var(--dsw-alias-label-primary);
   --dsh-tasks-muted: var(--dsw-alias-label-secondary);
   --dsh-tasks-line: var(--dsw-alias-border-l3);
@@ -1030,6 +1034,13 @@ body[data-dsh-paper-theme="paper"] .dsh-tasks-root .dsh-tasks-confirm-dialog .ds
   --dsh-tasks-focus: var(--dsw-alias-state-business-primary);
   --dsh-tasks-shadow: rgb(0 0 0 / 15%);
   --dsh-tasks-slip: none;
+}
+body[data-ds-dark-theme] .dsh-tasks-root {
+  --dsh-tasks-surface: var(--dsw-static-neutral-bluish-875, var(--dsw-alias-bg-layer-1));
+}
+.dsh-tasks-root[data-surface="theme"],
+body[data-ds-dark-theme] .dsh-tasks-root[data-surface="theme"] {
+  --dsh-tasks-surface: var(--dsw-alias-bg-layer-1);
 }
 .dsh-tasks-root .dsh-tasks-paper-title { display: none; }
 .dsh-tasks-root :is(input, textarea, .dsh-tasks-select-trigger):focus { outline: none; box-shadow: none; border-color: var(--dsh-tasks-focus); }
@@ -1043,7 +1054,7 @@ body[data-dsh-paper-theme="paper"] .dsh-tasks-root .dsh-tasks-confirm-dialog .ds
 .dsh-tasks-root button.dsh-tasks-select-trigger:focus-visible { outline: 2px solid var(--dsh-tasks-focus); outline-offset: 1px; }
 .dsh-tasks-root .dsh-tasks-select-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsh-tasks-root .dsh-tasks-select-trigger[aria-expanded="true"] { border-color: var(--dsh-tasks-focus); }
-.dsh-tasks-root .dsh-tasks-select-list { position: fixed; inset: auto; margin: 0; box-sizing: border-box; padding: 5px; border: 1px solid var(--dsh-tasks-line); border-radius: 2px 5px 3px 2px; color: var(--dsh-tasks-ink); background: var(--dsh-tasks-paper); background-image: var(--dsh-tasks-slip); background-size: 128px 128px; background-blend-mode: var(--dsh-tasks-texture-blend, normal); box-shadow: 0 5px 16px var(--dsh-tasks-shadow); overflow: auto; overscroll-behavior: contain; font: inherit; }
+.dsh-tasks-root .dsh-tasks-select-list { position: fixed; inset: auto; margin: 0; box-sizing: border-box; padding: 5px; border: 1px solid var(--dsh-tasks-line); border-radius: 2px 5px 3px 2px; color: var(--dsh-tasks-ink); background: var(--dsh-tasks-paper, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))); background-image: var(--dsh-tasks-slip); background-size: 128px 128px; background-blend-mode: var(--dsh-tasks-texture-blend, normal); box-shadow: 0 5px 16px var(--dsh-tasks-shadow); overflow: auto; overscroll-behavior: contain; font: inherit; }
 .dsh-tasks-root .dsh-tasks-select-list::backdrop { background: transparent; }
 .dsh-tasks-root .dsh-tasks-select-option { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 9px; box-sizing: border-box; border-radius: 2px; cursor: pointer; overflow-wrap: anywhere; }
 .dsh-tasks-root .dsh-tasks-select-option[aria-selected="true"] { font-weight: 600; }
@@ -1240,9 +1251,23 @@ body[data-dsh-paper-theme="paper"] .dsh-tasks-root .dsh-tasks-confirm-dialog .ds
 .dsh-tasks-root .dsh-tasks-board-toolbar .dsh-tasks-primary { font-weight: 600; }
 .dsh-tasks-board-toolbar summary { list-style: none; cursor: pointer; }
 .dsh-tasks-board-toolbar summary::-webkit-details-marker { display: none; }
-.dsh-tasks-root .dsh-tasks-board-settings { width: 224px; }
+.dsh-tasks-root .dsh-tasks-board-settings { width: 264px; }
 .dsh-tasks-board-settings .dsh-tasks-appearance { margin: 4px 0 0; padding: 8px 9px 4px; border-top: 1px solid var(--dsh-tasks-rule); }
 .dsh-tasks-board-settings .dsh-tasks-appearance label { flex-wrap: wrap; }
+.dsh-tasks-surface-setting { margin: 4px 0 0; padding: 8px 9px 5px; border-top: 1px solid var(--dsh-tasks-rule); }
+.dsh-tasks-surface-head { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.dsh-tasks-surface-title { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.dsh-tasks-surface-head .dsh-tasks-menu-label { padding: 0; font-size: 11px; }
+.dsh-tasks-surface-badge { flex: none; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--dsh-tasks-focus) 12%, transparent); color: var(--dsh-tasks-muted); font-size: 9px; line-height: 1.6; }
+.dsh-tasks-surface-segmented { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--dsh-tasks-rule); border-radius: 7px; background: color-mix(in srgb, var(--dsh-tasks-muted) 6%, var(--dsh-tasks-paper)); }
+.dsh-tasks-surface-option { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 22px; padding: 1px 7px; border: 1px solid transparent; border-radius: 5px; color: var(--dsh-tasks-muted); font-size: 11px; line-height: 1.4; cursor: pointer; transition: background-color .14s ease, color .14s ease, border-color .14s ease; }
+.dsh-tasks-surface-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dsh-tasks-surface-option:hover { color: var(--dsh-tasks-ink); background: color-mix(in srgb, var(--dsh-tasks-muted) 8%, transparent); }
+.dsh-tasks-surface-option[data-active] { color: var(--dsh-tasks-ink); background: var(--dsh-tasks-paper); border-color: var(--dsh-tasks-line); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--dsh-tasks-shadow) 35%, transparent); }
+.dsh-tasks-surface-option[data-active]:hover { background: var(--dsh-tasks-paper); }
+.dsh-tasks-surface-option:has(input:focus-visible) { outline: 2px solid var(--dsh-tasks-focus); outline-offset: -2px; }
+.dsh-tasks-surface-hint { margin: 5px 0 0; color: var(--dsh-tasks-muted); font-size: 10px; line-height: 1.4; }
+@media (pointer: coarse) { .dsh-tasks-surface-option { min-height: 32px; } }
 .dsh-tasks-workspace {
   display: flex; flex: 1; min-width: 0; min-height: 0;
   --dsh-tasks-board-min: calc(var(--dsh-tasks-expanded) * ${boardLayout.columnMin}px + var(--dsh-tasks-collapsed) * ${boardLayout.collapsed}px + var(--dsh-tasks-gaps) * var(--dsh-tasks-panel-gap) + 3 * var(--dsh-tasks-panel-gutter));
@@ -3149,8 +3174,9 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
         const value = JSON.parse(window.localStorage?.getItem(BOARD_VIEW_KEY))
         const toggles = group => Object.fromEntries(Object.entries(group || {}).filter(([key, on]) =>
           (defaults.some(column => column.id === key) || key.length <= 36 && isSessionId(key)) && typeof on === 'boolean').slice(0, 100))
-        return { collapsed: toggles(value?.collapsed), showAllDone: toggles(value?.showAllDone), overview: value?.overview === true }
-      } catch { return { collapsed: {}, showAllDone: {}, overview: false } }
+        const surface = value?.surface === 'theme' || value?.surface === 'host' ? 'theme' : 'opaque'
+        return { collapsed: toggles(value?.collapsed), showAllDone: toggles(value?.showAllDone), overview: value?.overview === true, surface }
+      } catch { return { collapsed: {}, showAllDone: {}, overview: false, surface: 'opaque' } }
     }
 
     /**
@@ -3199,8 +3225,8 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
 
       function changeBoardView(changes) {
         if (disposed) return
-        const { collapsed, showAllDone, overview } = snapshot
-        const next = { collapsed, showAllDone, overview, ...changes }
+        const { collapsed, showAllDone, overview, surface } = snapshot
+        const next = { collapsed, showAllDone, overview, surface, ...changes }
         try { window.localStorage?.setItem(BOARD_VIEW_KEY, JSON.stringify(next)) } catch { /* Preferences are optional. */ }
         publish({ ...snapshot, ...next })
       }
@@ -4208,6 +4234,7 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
         },
         toggleDone(columnId = 'stage:done') { changeBoardView({ showAllDone: { ...snapshot.showAllDone, [columnId]: !snapshot.showAllDone[columnId] } }) },
         toggleOverview() { changeBoardView({ overview: !snapshot.overview }) },
+        setSurface(surface) { if (!disposed && SURFACE_MODES.includes(surface)) changeBoardView({ surface }) },
         editDetails, saveDetails,
         discardDetails() {
           if (disposed || !snapshot.detailId || !snapshot.editor || snapshot.editor.pending || snapshot.editor.retryInput) return
@@ -6548,7 +6575,8 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
           h(TaskButton, { className: 'dsh-tasks-primary', type: 'button', onClick: onClose }, t('close'))))
     }
 
-    function BoardSettings({ t, board, actions, renderSlot, openMcp, openShortcuts, selectMode, toggleSelectMode }) {
+    function BoardSettings({ t, board, actions, renderSlot, openMcp, openShortcuts, selectMode, toggleSelectMode, surface = 'opaque' }) {
+      const surfaceGroup = React.useId()
       const command = (key, icon, action) => h(TaskButton, { className: 'dsh-tasks-command', onClick(event) {
         const details = event.currentTarget.closest('details')
         details.open = false
@@ -6564,6 +6592,18 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
           command(selectMode ? 'batchExit' : 'batchSelect', 'check', toggleSelectMode),
           command('shortcuts', 'question', openShortcuts),
           command('mcpAccess', 'link', openMcp),
+          h('div', { className: 'dsh-tasks-surface-setting' },
+            h('div', { className: 'dsh-tasks-surface-head' },
+              h('div', { className: 'dsh-tasks-surface-title' },
+                h('span', { className: 'dsh-tasks-menu-label' }, t('surfaceSetting')),
+                surface === 'opaque' ? h('span', { className: 'dsh-tasks-surface-badge' }, t('surfaceRecommended')) : null),
+              h('div', { className: 'dsh-tasks-surface-segmented', role: 'radiogroup', 'aria-label': t('surfaceSetting') },
+                SURFACE_MODES.map(value => h('label', {
+                  key: value, className: 'dsh-tasks-surface-option', 'data-surface-option': value, 'data-active': surface === value || undefined,
+                },
+                h('input', { type: 'radio', name: surfaceGroup, value, checked: surface === value, onChange: () => actions.setSurface(value) }),
+                h('span', null, t(value === 'opaque' ? 'surfaceOpaque' : 'surfaceTheme')))))),
+            h('p', { className: 'dsh-tasks-surface-hint' }, t(surface === 'opaque' ? 'surfaceOpaqueHint' : 'surfaceThemeHint'))),
           renderSlot?.(APPEARANCE_SLOT, {})))
     }
 
@@ -6679,7 +6719,7 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
       const [batchDeleteError, setBatchDeleteError] = React.useState(undefined)
       const [panelRef, panelWidth] = useBoardWidth()
       React.useEffect(() => { void actions.loadOptions() }, [actions])
-      const { status, errorCode, tasks, hasLoaded, sync, query, form, quickCreating, unlockNotice, sortBy = 'manual', stages, options, workspaceFilter, collapsed, showAllDone, overview, detailId, detailView, editor, launchForm, statuses, navigationError, restore, deletion, board, managing, boardBusy, boardError, filters = emptyFilters, matches, searchError, comments, activity, imageJobs, deliveryMutation } = useTasks(state => state)
+      const { status, errorCode, tasks, hasLoaded, sync, query, form, quickCreating, unlockNotice, sortBy = 'manual', stages, options, workspaceFilter, collapsed, showAllDone, overview, surface = 'opaque', detailId, detailView, editor, launchForm, statuses, navigationError, restore, deletion, board, managing, boardBusy, boardError, filters = emptyFilters, matches, searchError, comments, activity, imageJobs, deliveryMutation } = useTasks(state => state)
       const columns = board?.columns || defaults
       const byId = React.useMemo(() => taskIndex(tasks), [tasks])
       const detailTask = byId.get(detailId)
@@ -6870,7 +6910,7 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
         : status === 'loading' ? 'loading' : 'listUnavailable')
       return h(
         'div',
-        { ref: panelRef, className: 'dsh-tasks-root dsh-tasks-board-view', 'aria-busy': status === 'loading',
+        { ref: panelRef, className: 'dsh-tasks-root dsh-tasks-board-view', 'data-surface': surface === 'theme' ? 'theme' : 'opaque', 'aria-busy': status === 'loading',
           // Older appearance clients set their own container shorthand on the same root.
           style: { container: 'task-panel dsh-tasks / inline-size' } },
         h(Styles, null),
@@ -6902,7 +6942,7 @@ body .dsh-tasks-root .dsh-tasks-card-state[data-task-status="running"] > span.ds
           h('div', { className: 'dsh-tasks-toolbar-actions' },
             board && ready ? h(TaskButton, { className: 'dsh-tasks-icon-button dsh-tasks-toolbar-button dsh-tasks-toolbar-icon',
               'aria-label': t('insights'), title: t('insights'), 'aria-expanded': showInsights, onClick: actions.toggleOverview }, h(Icon, { name: 'chart' })) : null,
-            h(BoardSettings, { t, board, actions, renderSlot, openMcp: () => setMcpOpen(true), openShortcuts: () => setShortcutsOpen(true), selectMode, toggleSelectMode }),
+            h(BoardSettings, { t, board, actions, renderSlot, openMcp: () => setMcpOpen(true), openShortcuts: () => setShortcutsOpen(true), selectMode, toggleSelectMode, surface }),
             h(TaskButton, { className: 'dsh-tasks-icon-button dsh-tasks-toolbar-button dsh-tasks-toolbar-icon', onClick: () => { void actions.refresh(); void actions.loadOptions() },
               'aria-label': t('refresh'), title: t('refresh'), disabled: status === 'loading' || writing }, h(Icon, { name: 'refresh' })),
             h(TaskButton, { className: 'dsh-tasks-primary dsh-tasks-toolbar-button', onClick: () => actions.openForm(),
