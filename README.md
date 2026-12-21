@@ -34,9 +34,11 @@ dsh plugin --profile web add "$(pwd)"
 
 ```bash
 npm pack
-dsh plugin --profile web add ./tavlo-dsh-dsh-plugin-tasks-0.2.20.tgz
+dsh plugin --profile web add ./tavlo-dsh-dsh-plugin-tasks-0.2.21.tgz
 dsh --profile web
 ```
+
+从 `0.2.21` 起，看板 SSE 由 WebServer 精确匹配并复用 Connection 的 owner 校验，避免 DSH 桌面端安装更新时等待常驻连接而报 `desktop update: task inspection timed out`。同时使用 Tavlo Hooks 时，请一并升级到 `0.1.6` 或更高版本。
 
 `web` 应替换成实际使用的 profile。安装后在侧栏打开「任务」；如果更新了客户端入口路径，需重启 DSH Host，刷新页面不会让正在运行的 Host 重新解析入口。安装包包含可直接运行的 Host/Client JS，安装方无需构建。
 

@@ -401,15 +401,31 @@ test('external updates have identical public records in Host, RPC, SSE and the s
   assert.deepEqual((await callTask(host.rpc, 'get', { taskId: created.value.task.id })).value.task, unbound.value.task)
 })
 
+test('desktop update can drain API requests with the task feed still open', async t => {
+  const host = await mountHost(t)
+  const admitted = []
+  host.ctx.on('connection/request', async (request, response, next) => {
+    admitted.push(request.url)
+    await next()
+  })
+  const next = await openReader(t, host)
+  assert.equal((await next()).type, 'snapshot')
+  const result = await callTask(host.rpc, 'create', { requestId: 'during-feed', title: 'Check' })
+  assert.equal((await next()).task.id, result.value.task.id)
+  assert.deepEqual(admitted, ['/api/dsh-plugin-tasks/rpc'])
+})
+
 test('real HTTP SSE enforces owner access and emits only committed changes, with restart baselines', async t => {
   const first = await mountHost(t)
   assert.equal((await fetch(first.origin + PATH)).status, 401)
   assert.equal((await first.fetchAuthenticated(PATH, { headers: { origin: 'https://untrusted.example' } })).status, 403)
-  assert.equal((await first.fetchAuthenticated(PATH, { method: 'POST' })).status, 404)
+  assert.equal((await first.fetchAuthenticated(PATH, { method: 'POST' })).status, 405)
+  assert.equal((await first.fetchAuthenticated(PATH, { method: 'HEAD' })).status, 405)
   const connection = first.ctx.get('connection')
   const guest = connection.createPeer({ principal: { kind: 'probe-guest' } })
   t.after(() => guest.dispose())
   assert.equal((await connection.createSharedFetchHandler('/api').fetch(new Request(first.origin + PATH), guest)).status, 403)
+  assert.equal((await first.ctx.webServer.readResource(new Request(first.origin + PATH), guest)).status, 403)
   const next = await openReader(t, first)
   const initial = await next()
   assert.equal(initial.sequence, 0)

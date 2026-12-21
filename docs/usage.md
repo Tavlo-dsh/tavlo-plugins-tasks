@@ -6,7 +6,7 @@
 
 启动面板选择工作区、模型和智能体预设，编辑一次性首条消息；成功后绑定会话并留在看板。卡片显示执行中、待审批、待回答、出错、空闲，以及会话丢失、归档或状态不可用。「需要我处理」按工作区汇集未完成任务的待审批、待回答、待验收、失败和待发送返工意见；没有需要处理的任务就不显示。多个页面共用各自的一条 SSE 连接，自动同步任务和状态，断线后恢复完整快照。
 
-Host 使用 `connection.fetch.register()` 提供 RPC、SSE 和 MCP 精确路由，Client 操作使用 `connection.rpc.call()`，实时通知使用同源 Fetch 流。外部插件通过 `taskService` 调用同一业务逻辑。当前通用服务、SQLite 和 MCP 契约见 [接入文档](task-service.md)。此前实现与验证历史保留在 [步骤 1](step-1-verification.md)、[步骤 2](step-2-verification.md)、[步骤 3](step-3-verification.md)、[步骤 4](step-4-verification.md)、[步骤 5](step-5-verification.md) 和 [M3](m3-verification.md)，其中 JSON 存储描述属于旧版本。
+Host 使用 `connection.fetch.register()` 提供 RPC、SSE 和 MCP 精确路由。WebServer 优先匹配只读 SSE 地址，鉴权后直接调用 Connection 的 Fetch 处理器，桌面更新时无需等待该长连接结束。Client 操作使用 `connection.rpc.call()`，实时通知使用同源 Fetch 流。外部插件通过 `taskService` 调用同一业务逻辑。当前通用服务、SQLite 和 MCP 契约见 [接入文档](task-service.md)。此前实现与验证历史保留在 [步骤 1](step-1-verification.md)、[步骤 2](step-2-verification.md)、[步骤 3](step-3-verification.md)、[步骤 4](step-4-verification.md)、[步骤 5](step-5-verification.md) 和 [M3](m3-verification.md)，其中 JSON 存储描述属于旧版本。
 
 当前新建与详情抽屉见 [README 的界面预览](../README.md#界面预览)；此前的弹框、工作区与模型偏好验证留存于[看板与弹框验证](ui-verification.md)。
 

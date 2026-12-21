@@ -39,6 +39,7 @@ export const Config = s.object({
 })
 
 const RPC_ENDPOINT = 'dsh-plugin-tasks/rpc'
+const EVENTS_PATH = '/api/dsh-plugin-tasks/events'
 
 /** Adapt Connection's public RPC envelope to one exact owner-only Fetch route. */
 async function fetchTasksRpc(request, service, access) {
@@ -126,11 +127,22 @@ export async function apply(ctx, config) {
   const events = createTaskEvents(store, config)
   ctx.effect(() => () => events.close(), 'tavlo-tasks: task event streams')
   ctx.connection.fetch.register({
-    path: '/api/dsh-plugin-tasks/events',
+    path: EVENTS_PATH,
     methods: ['GET'],
     requestBody: 'buffered',
     fetch: request => events.open(request),
   })
+  // Desktop drains connection/request before updating. Match only this read-only
+  // stream ahead of the /api prefix, retaining Connection's owner check.
+  const api = ctx.connection.createSharedFetchHandler('/api')
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', path: EVENTS_PATH, auth: 'required',
+    async resource(request, peer) {
+      if (!peer) return new Response(null, { status: 401 })
+      if (request.method !== 'GET') return new Response(null, { status: 405, headers: { allow: 'GET' } })
+      return api.fetch(request, peer)
+    },
+  }), 'tavlo-tasks: HTTP event stream')
   if (mcp) {
     ctx.connection.fetch.register({
       path: '/api/dsh-plugin-tasks/mcp', methods: ['POST', 'GET', 'DELETE'],

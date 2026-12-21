@@ -1,6 +1,6 @@
 {
   "name": "@tavlo-dsh/dsh-plugin-tasks",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
